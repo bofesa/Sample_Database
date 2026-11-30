@@ -636,6 +636,9 @@ class SampleTreeGUI:
         # Global Keyboard Shortcuts
         self.root.bind("<Control-f>", lambda e: self.search_property())
         self.root.bind("<Control-F>", lambda e: self.search_property())
+        self.root.bind("<Control-s>", self._save_tree_shortcut)
+        self.root.bind("<Control-Shift-S>", self._save_archive_and_close_shortcut)
+        self.root.bind("<Control-Shift-C>", self.copy_selected_node_id)
         
         # Threading state variables
         self._loading_thread = None
@@ -652,8 +655,12 @@ class SampleTreeGUI:
         file_menu.add_command(label="Load Tree", command=self.load_tree)
         file_menu.add_command(label="Load Multiple Trees", command=self.load_multiple_trees)
         file_menu.add_separator()
-        file_menu.add_command(label="Save Tree", command=self.save_tree)
-        file_menu.add_command(label="Save, Archive and Close", command=self._save_archive_and_close)
+        file_menu.add_command(label="Save Tree", command=self.save_tree, accelerator="Ctrl+S")
+        file_menu.add_command(
+            label="Save, Archive and Close",
+            command=self._save_archive_and_close,
+            accelerator="Ctrl+Shift+S",
+        )
         file_menu.add_command(label="Close Selected Trees", command=self.close_selected_trees)
         file_menu.add_separator()
         file_menu.add_command(label="Exit", command=self.on_closing)
@@ -744,7 +751,6 @@ class SampleTreeGUI:
         self.properties_panel_tree.bind("<Button-3>", self.on_properties_right_click)
         self.properties_panel_tree.bind("<Button-2>", self.on_properties_right_click)
         self.properties_panel_tree.bind("<Control-c>", self.copy_property_to_clipboard)
-        self.properties_panel_tree.bind("<Control-C>", self.copy_property_to_clipboard)
         self.properties_panel_tree.bind("<Control-v>", self.paste_property_from_clipboard)
         self.properties_panel_tree.bind("<Control-V>", self.paste_property_from_clipboard)
         
@@ -1906,6 +1912,26 @@ class SampleTreeGUI:
         self._update_edit_controls(ctx)
         self.refresh_status(f"Copied node {obj.id} to clipboard.")
 
+    def copy_selected_node_id(self, event=None):
+        """Copy the identifier of the currently selected node."""
+        ctx = self._selected_node_context()
+        if not ctx:
+            messagebox.showwarning("Select", "Select a node first.", parent=self.root)
+            return "break"
+
+        node_id = str(ctx["node_id"])
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(node_id)
+            self.refresh_status(f"Copied node ID {node_id} to clipboard.")
+        except Exception as exc:
+            messagebox.showerror(
+                "Copy Failed",
+                f"Could not copy the node ID to the clipboard: {exc}",
+                parent=self.root,
+            )
+        return "break"
+
     def paste_from_clipboard(self, event=None):
         """Paste the copied node into the selected destination(s)"""
         if not self.clipboard_node:
@@ -2527,6 +2553,10 @@ class SampleTreeGUI:
         else:
             self.refresh_status(f"Saved {len(saved_systems)} tree(s).")
         return saved_systems
+
+    def _save_tree_shortcut(self, event=None):
+        self.save_tree()
+        return "break"
     
     # ---------- Discover Required Properties Option (integrated into GUI) ----------
     def _on_discover_click(self):
@@ -2916,6 +2946,10 @@ class SampleTreeGUI:
         except Exception as e:
             messagebox.showerror("Error", f"Failed to archive trees: {e}")
             return False
+
+    def _save_archive_and_close_shortcut(self, event=None):
+        self._save_archive_and_close()
+        return "break"
 
     def on_select(self, _event):
         ctx = self._selected_node_context()

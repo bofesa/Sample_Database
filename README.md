@@ -135,12 +135,13 @@ Place and run it from a working folder that contains (or can create) these along
 6. Copy / Paste nodes:
    - select a node to copy
    - click **Copy Node** or press `Ctrl+C`
+   - press `Ctrl+Shift+C` to copy the selected node's ID
    - select one or multiple destination nodes (using `Shift` or `Ctrl` click)
    - click **Paste Node** or press `Ctrl+V`
    - edit the properties for the pasted node and click **Paste**
 7. Save progress:
-   - click **File -> Save Tree** for normal save
-   - click **File -> Save, Archive and Close** to version it locally and copy it to your secondary backup folder. This also creates a monthly rolling backup of your `database_structure.json` schema!
+   - click **File -> Save Tree** or press `Ctrl+S` for normal save
+   - click **File -> Save, Archive and Close** or press `Ctrl+Shift+S` to version it locally and copy it to your secondary backup folder. This also creates a monthly rolling backup of your `database_structure.json` schema!
 8. Load existing data:
    - **File -> Load Tree(s)** to browse and open one or multiple JSON files in `databases/`.
    - Loading large files runs in the background, keeping the UI responsive.
